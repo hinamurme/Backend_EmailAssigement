@@ -21,7 +21,7 @@ app.get("/", (req, res) => {
 const authroute = require("./routes/authRoutes.js");
 const gmailRoutes = require("./routes/gmailRoutes.js");
 const aiRoutes = require("./routes/aiRoutes.js");
-app.use("/api/auth", authroute);
+app.use("api/auth", authroute);
 app.use("/api/gmail", gmailRoutes);
 app.use("/api/ai", aiRoutes);
 const PORT = process.env.PORT || 5000;
