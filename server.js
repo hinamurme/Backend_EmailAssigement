@@ -5,10 +5,11 @@ require("dotenv").config({
 });
 const conectDB = require("./config/db");
 const app = express();
-app.use(cors());
 app.use(
   cors({
     origin: ["http://localhost:5173", "https://mailmind-pro-ten.vercel.app"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
 
@@ -21,7 +22,7 @@ app.get("/", (req, res) => {
 const authroute = require("./routes/authRoutes.js");
 const gmailRoutes = require("./routes/gmailRoutes.js");
 const aiRoutes = require("./routes/aiRoutes.js");
-app.use("api/auth", authroute);
+app.use("/api/auth", authroute);
 app.use("/api/gmail", gmailRoutes);
 app.use("/api/ai", aiRoutes);
 const PORT = process.env.PORT || 5000;
