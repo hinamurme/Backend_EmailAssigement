@@ -80,7 +80,12 @@ exports.gmailCallback = async (req, res) => {
 
     // Exchange authorization code for tokens
     const { tokens } = await oauth2Client.getToken(code);
-
+    // 👇 YAHAN ADD KARO
+    console.log("Google OAuth tokens:", {
+      accessToken: !!tokens.access_token,
+      refreshToken: !!tokens.refresh_token,
+      expiryDate: tokens.expiry_date,
+    });
     if (!tokens.access_token) {
       throw new Error("Google access token missing");
     }
@@ -237,7 +242,7 @@ exports.getGmailEmails = async (req, res) => {
     // 4. Fetch latest 10 emails
     const listResponse = await gmail.users.messages.list({
       userId: "me",
-       q: "RoboMonk",
+      q: "RoboMonk",
       maxResults: 10,
     });
 
@@ -246,13 +251,11 @@ exports.getGmailEmails = async (req, res) => {
     // 5. Fetch complete details of each email
     const emails = await Promise.all(
       messages.map(async (message) => {
-        
         const response = await gmail.users.messages.get({
           userId: "me",
           id: message.id,
           format: "full",
         });
-        
 
         const email = response.data;
         const headers = email.payload?.headers || [];
@@ -273,9 +276,12 @@ exports.getGmailEmails = async (req, res) => {
         };
       }),
     );
-    console.log("ROBO MONK EMAIL:", emails.filter(
-  email => email.subject?.toLowerCase().includes("robomonk")
-));
+    console.log(
+      "ROBO MONK EMAIL:",
+      emails.filter((email) =>
+        email.subject?.toLowerCase().includes("robomonk"),
+      ),
+    );
     // 6. Store fetched emails in ChromaDB
     const vectorResults = await Promise.allSettled(
       emails.map((email) => storeEmail(email, req.user.id)),
